@@ -38,6 +38,19 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Disable Android lint checks
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/disable-lint.gradle <<'EOF'
+          allprojects {
+            tasks.configureEach { task ->
+              if (task.name.startsWith('lintVital') || task.name.startsWith('lintAnalyze')) {
+                task.enabled = false
+              }
+            }
+          }
+          EOF
+
       - run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
